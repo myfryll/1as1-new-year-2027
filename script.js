@@ -6,6 +6,7 @@ const SITE_URL = 'https://myfryll.github.io/1as1-new-year-2027/';
 // Точный момент начала припева «Last Christmas, I gave you my heart...» (в секундах) и темп трека
 let LAST_CHRISTMAS_CHORUS_TIME = 18.0;
 const LAST_CHRISTMAS_BPM = 108;
+const PRELOADED_IMAGES = new Set();
 
 // Слайд 2: ТОП-3 МЕМА 2026 ГОДА (3 → 2 → 1)
 const MEMES_2026 = [
@@ -1579,14 +1580,22 @@ function renderPhotoGrid(containerId, items) {
       </div>
     `;
 
-    const probe = new Image();
-    probe.onload = () => {
+    if (PRELOADED_IMAGES.has(item.src)) {
       item._loaded = true;
       const frame = card.querySelector('[data-frame]');
       frame.classList.add('has-img');
-      frame.innerHTML = `<img src="${item.src}" alt="${item.title}" />`;
-    };
-    probe.src = item.src;
+      frame.innerHTML = `<img src="${item.src}" alt="${item.title}" decoding="async" />`;
+    } else {
+      const probe = new Image();
+      probe.onload = () => {
+        PRELOADED_IMAGES.add(item.src);
+        item._loaded = true;
+        const frame = card.querySelector('[data-frame]');
+        frame.classList.add('has-img');
+        frame.innerHTML = `<img src="${item.src}" alt="${item.title}" decoding="async" />`;
+      };
+      probe.src = item.src;
+    }
 
     card.addEventListener('click', () => openLightbox(items, idx));
     container.appendChild(card);
@@ -1682,15 +1691,25 @@ function renderMemes2026(newlyRevealedIdx = -1) {
         </div>
       `;
 
-      const probe = new Image();
-      probe.onload = () => {
+      if (PRELOADED_IMAGES.has(m.src)) {
         m._loaded = true;
         const frame = card.querySelector('[data-meme-frame]');
-        if (!frame) return;
-        frame.classList.add('has-img');
-        frame.innerHTML = `<img src="${m.src}" alt="${m.title}" />`;
-      };
-      probe.src = m.src;
+        if (frame) {
+          frame.classList.add('has-img');
+          frame.innerHTML = `<img src="${m.src}" alt="${m.title}" decoding="async" />`;
+        }
+      } else {
+        const probe = new Image();
+        probe.onload = () => {
+          PRELOADED_IMAGES.add(m.src);
+          m._loaded = true;
+          const frame = card.querySelector('[data-meme-frame]');
+          if (!frame) return;
+          frame.classList.add('has-img');
+          frame.innerHTML = `<img src="${m.src}" alt="${m.title}" decoding="async" />`;
+        };
+        probe.src = m.src;
+      }
     }
 
     card.addEventListener('click', () => {
@@ -1936,6 +1955,15 @@ function renderQuizVisual(q) {
     return;
   }
 
+  if (q.image && PRELOADED_IMAGES.has(q.image)) {
+    quizVisual.innerHTML = `
+      <div class="quiz-frame has-img" id="quiz-frame">
+        <img src="${q.image}" alt="${q.category}" decoding="async" />
+      </div>
+    `;
+    return;
+  }
+
   quizVisual.innerHTML = `
     <div class="quiz-frame" id="quiz-frame">
       <div class="quiz-emoji">${q.emoji}</div>
@@ -1950,10 +1978,11 @@ function renderQuizVisual(q) {
   if (q.image) {
     const probe = new Image();
     probe.onload = () => {
+      PRELOADED_IMAGES.add(q.image);
       const frame = document.getElementById('quiz-frame');
       if (!frame) return;
       frame.classList.add('has-img');
-      frame.innerHTML = `<img src="${q.image}" alt="${q.category}" />`;
+      frame.innerHTML = `<img src="${q.image}" alt="${q.category}" decoding="async" />`;
     };
     probe.src = q.image;
   }
@@ -2363,7 +2392,8 @@ function resizeSnow() {
 
 function animateSnow(ts) {
   const minInterval = isMobile() ? 33 : 0;
-  if (settings.snowEnabled && ts - lastSnowFrame >= minInterval) {
+  const hiddenByScene = isIntroVisible() || getCurrentSlideId() === 'outro';
+  if (settings.snowEnabled && !hiddenByScene && ts - lastSnowFrame >= minInterval) {
     lastSnowFrame = ts;
     snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
     snowCtx.fillStyle = 'rgba(255, 252, 245, 0.72)';
@@ -2498,7 +2528,7 @@ function resizeBlizzardCanvas() {
 resizeBlizzardCanvas();
 
 function triggerBlizzardTransition(dir = -1) {
-  if (!settings.snowEnabled) return;
+  if (!settings.snowEnabled || isMobile()) return;
   resizeBlizzardCanvas();
   blizzardDir = dir;
   blizzardStart = performance.now();
@@ -2622,7 +2652,7 @@ function initOutroScene() {
   const mobile = isMobile();
 
   // Сотни маленьких звёзд-частиц (проявляются на 2.3–6.0 секунде)
-  const starCount = mobile ? 110 : 280;
+  const starCount = mobile ? 55 : 280;
   outroStars = Array.from({ length: starCount }, () => {
     const ang = Math.random() * Math.PI * 2;
     const dist = 0.06 + Math.random() * 0.62;
@@ -2653,7 +2683,7 @@ function initOutroScene() {
   });
 
   // Снег: на 0–2 сек замедляется и замирает, а после вспышки 2027 снова мягко идёт
-  const snowCount = mobile ? 36 : 85;
+  const snowCount = mobile ? 20 : 85;
   outroSnow = Array.from({ length: snowCount }, () => ({
     x: Math.random() * W,
     y: Math.random() * H,
@@ -2713,7 +2743,7 @@ function launchWillowRocket(targetXRatio = null, targetYRatio = null) {
 function burstWillowFirework(x, y, palette) {
   SFX.firework();
   outroSkyFlash = Math.min(1, outroSkyFlash + 0.45);
-  const count = isMobile() ? 42 : 84;
+  const count = isMobile() ? 24 : 84;
   for (let i = 0; i < count; i++) {
     const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
     const speed = 2.1 + Math.random() * 5.2;
@@ -3429,11 +3459,12 @@ const FOREST_MOODS = [
 ];
 
 function resizeForestStage() {
-  fW = forestStageCanvas.width = window.innerWidth;
-  fH = forestStageCanvas.height = window.innerHeight;
   const mobile = isMobile();
+  const scaleRes = mobile ? 0.72 : 1;
+  fW = forestStageCanvas.width = Math.round(window.innerWidth * scaleRes);
+  fH = forestStageCanvas.height = Math.round(window.innerHeight * scaleRes);
 
-  const starCount = mobile ? 48 : 115;
+  const starCount = mobile ? 30 : 115;
   fStars = Array.from({ length: starCount }, () => ({
     x: Math.random() * fW,
     y: Math.random() * fH * 0.72,
@@ -3444,7 +3475,7 @@ function resizeForestStage() {
   }));
 
   const bulbColors = ['#ffd166', '#ff5a79', '#38e8b0', '#fff2c6'];
-  const treeCount = mobile ? 14 : 26;
+  const treeCount = mobile ? 10 : 26;
   fTrees = Array.from({ length: treeCount }, (_, i) => {
     const side = i % 2 === 0 ? -1 : 1;
     // Оставляем широкую чистую просеку в центре под карточки, а ели красиво обрамляют края!
@@ -3470,6 +3501,7 @@ function glideForestCameraTo(slideIdx) {
 resizeForestStage();
 
 let forestMoodCur = { ...FOREST_MOODS[0] };
+let lastForestFrame = 0;
 
 function renderForestStage(now) {
   requestAnimationFrame(renderForestStage);
@@ -3477,6 +3509,8 @@ function renderForestStage(now) {
   // Не тратим GPU, пока поверх полностью идёт стартовое интро или тёмный финал уже перекрыл экран
   if (isIntroVisible()) return;
   if (getCurrentSlideId() === 'outro' && outroActive && (now - outroStart) / 1000 > 2.2) return;
+  if (isMobile() && now - lastForestFrame < 33) return;
+  lastForestFrame = now;
 
   const t = now * 0.001;
   // Мягкое скольжение камеры по лесной просеке при смене слайдов
@@ -3608,6 +3642,86 @@ function renderForestStage(now) {
 }
 requestAnimationFrame(renderForestStage);
 
+// =======================================================
+//  17. ПРЕДЗАГРУЗКА ВСЕХ ФОТО И КАДРОВ НА СТАРТОВОМ ЭКРАНЕ
+//      (чтобы картинки в квизе и на слайдах открывались МГНОВЕННО!)
+// =======================================================
+function preloadAllMedia() {
+  const box = document.getElementById('preload-box');
+  const fill = document.getElementById('preload-fill');
+  const pctEl = document.getElementById('preload-pct');
+  const labelEl = document.getElementById('preload-label');
+  if (!box || !fill || !pctEl || !labelEl) return;
+
+  const urls = new Set();
+  MEMES_2026.forEach((x) => x.src && urls.add(x.src));
+  MEDIA_2026.movies.forEach((x) => x.src && urls.add(x.src));
+  MEDIA_2026.games.forEach((x) => x.src && urls.add(x.src));
+  SEP1_PHOTOS.forEach((x) => x.src && urls.add(x.src));
+  TOGETHER_PHOTOS.forEach((x) => x.src && urls.add(x.src));
+  QUIZ_DATA.forEach((x) => x.image && urls.add(x.image));
+  if (FINALE_PHOTO_SRC) urls.add(FINALE_PHOTO_SRC);
+  urls.add('./assets/qr-1as1.svg');
+
+  const list = Array.from(urls);
+  const total = list.length;
+  if (!total) {
+    box.hidden = true;
+    return;
+  }
+
+  let done = 0;
+  let finished = false;
+
+  const finishPreload = () => {
+    if (finished) return;
+    finished = true;
+    fill.style.width = '100%';
+    pctEl.textContent = '100%';
+    labelEl.textContent = '✨ Все фото и кадры готовы!';
+    box.classList.add('ready');
+    // Перерисовываем текущие сетки, чтобы предзагруженные картинки встали мгновенно
+    if (window.SHOW_APP) window.SHOW_APP.rerenderAll();
+  };
+
+  const step = () => {
+    done++;
+    const pct = Math.min(100, Math.round((done / total) * 100));
+    if (!finished) {
+      fill.style.width = `${pct}%`;
+      pctEl.textContent = `${pct}%`;
+    }
+    if (done >= total) finishPreload();
+  };
+
+  list.forEach((src) => {
+    const img = new Image();
+    img.onload = () => {
+      PRELOADED_IMAGES.add(src);
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {}).finally(step);
+      } else {
+        step();
+      }
+    };
+    img.onerror = step;
+    img.src = src;
+  });
+
+  // Предзагружаем аудио-отрывки квиза в фоне (не блокируя прогресс-бар)
+  QUIZ_DATA.forEach((q) => {
+    if (q.audio && !q.audio.startsWith('data:')) {
+      const a = new Audio();
+      a.preload = 'auto';
+      a.src = q.audio;
+    }
+  });
+
+  // Защитный таймер: даже на очень медленном мобильном интернете через 4.5с показываем «Готово»
+  setTimeout(finishPreload, 4500);
+}
+
 // Инициализация настроек и слайдов
 syncSettingsUI();
 refreshActiveSlides('hero');
+preloadAllMedia();

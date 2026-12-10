@@ -28,11 +28,22 @@
     <!-- Холст ночного неба, снега, силуэтов леса, огней и главной ёлки -->
     <canvas class="winter-canvas" id="winter-canvas" aria-hidden="true"></canvas>
 
-    <!-- Экран ожидания перед началом выступления -->
+    <!-- Экран ожидания перед началом выступления + плавная предзагрузка всех фото -->
     <div class="cinema-standby" id="cinema-standby">
       <span class="cinema-standby-kicker">ГРУППА 1АС1 • НОВОГОДНЕЕ ШОУ</span>
       <h2 class="cinema-standby-title">Готовы начать?</h2>
       <p class="cinema-standby-sub">Нажми кнопку (или Enter), чтобы запустить вступительную сцену</p>
+
+      <div class="preload-box" id="preload-box" aria-live="polite">
+        <div class="preload-meta">
+          <span id="preload-label">❄️ Загружаем кадры и музыку шоу…</span>
+          <span class="preload-pct" id="preload-pct">0%</span>
+        </div>
+        <div class="preload-track">
+          <div class="preload-fill" id="preload-fill"></div>
+        </div>
+      </div>
+
       <button type="button" class="btn-launch" id="btn-start-intro">
         <span class="btn-launch-shine" aria-hidden="true"></span>
         <span>▶ НАЧАТЬ ШОУ</span>
