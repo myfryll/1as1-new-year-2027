@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новогоднее шоу 1АС1 — 2027</title>
+  <link rel="stylesheet" href="./assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Фоновая музыка (положи файл в assets/music/last-christmas.mp3) -->
+  <audio id="bg-music" src="./assets/music/last-christmas.mp3" loop preload="auto"></audio>
+
+  <!-- Пульсирующая рамка аплодисментов -->
+  <div class="applause-frame" id="applause-frame" aria-hidden="true"></div>
+
+  <!-- Фонтан эмодзи аплодисментов -->
+  <div class="applause-fountain" id="applause-fountain" aria-hidden="true"></div>
+
+  <!-- Единый живой зимний лес (фон всего шоу), снег, салют и порыв метели -->
+  <canvas id="forest-stage-canvas" class="forest-stage-canvas" aria-hidden="true"></canvas>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+  <canvas id="blizzard-transition-canvas" class="blizzard-transition-canvas" aria-hidden="true"></canvas>
+
+  <!-- КИНЕМАТОГРАФИЧНОЕ НОВОГОДНЕЕ ИНТРО ДО 1-ГО СЛАЙДА (ЗИМНИЙ ЛЕС → ОГНИ → ЁЛКА → 1АС1) -->
+  <div class="cinema-intro" id="cinema-intro" aria-label="Вступительная новогодняя анимация">
+    <!-- Холст ночного неба, снега, силуэтов леса, огней и главной ёлки -->
+    <canvas class="winter-canvas" id="winter-canvas" aria-hidden="true"></canvas>
+
+    <!-- Экран ожидания перед началом выступления -->
+    <div class="cinema-standby" id="cinema-standby">
+      <span class="cinema-standby-kicker">ГРУППА 1АС1 • НОВОГОДНЕЕ ШОУ</span>
+      <h2 class="cinema-standby-title">Готовы начать?</h2>
+      <p class="cinema-standby-sub">Нажми кнопку (или Enter), чтобы запустить вступительную сцену</p>
+      <button type="button" class="btn-launch" id="btn-start-intro">
+        <span class="btn-launch-shine" aria-hidden="true"></span>
+        <span>▶ НАЧАТЬ ШОУ</span>
+      </button>
+    </div>
+
+    <!-- Финальное приветствие на 5–7 секунде -->
+    <div class="winter-greeting" id="winter-greeting" aria-hidden="true">
+      <h2 class="winter-greeting-title">С Новым годом!</h2>
+      <p class="winter-greeting-sub">от 1АС1</p>
+    </div>
+
+    <button type="button" class="cinema-skip" id="btn-skip-intro">
+      Пропустить интро →
+    </button>
+  </div>
+
+  <!-- Кинематографичная анимация входа «ПОГНАЛИ!» -->
+  <div class="launch-overlay" id="launch-overlay" aria-hidden="true">
+    <div class="launch-ring"></div>
+    <div class="launch-content">
+      <span class="launch-kicker">ГРУППА 1АС1 • ШОУ 2027</span>
+      <div class="launch-word" id="launch-word">ПОГНАЛИ!</div>
+    </div>
+  </div>
+
+  <!-- Верхняя панель шоу -->
+  <header class="stage-header" id="stage-header">
+    <div class="brand-pill">
+      <span class="brand-star">★</span>
+      <span>1АС1</span>
+      <span class="brand-sep">•</span>
+      <span class="brand-sub">1 КУРС • 2027</span>
+    </div>
+
+    <div class="header-actions" id="header-actions">
+      <button type="button" class="ctrl-chip" id="btn-music" title="Фоновая музыка Last Christmas (клавиша B)">
+        🎵 Музыка <kbd>B</kbd>
+      </button>
+      <button type="button" class="ctrl-chip" id="btn-sound" title="Звуковые эффекты (клавиша M)">
+        🔊 <kbd>M</kbd>
+      </button>
+      <button type="button" class="ctrl-chip" id="btn-applause-top" title="Аплодисменты (клавиша A)">
+        👏 <kbd>A</kbd>
+      </button>
+      <button type="button" class="ctrl-chip" id="btn-salute" title="Салют (клавиша S)">
+        🎆 <kbd>S</kbd>
+      </button>
+      <button type="button" class="ctrl-chip" id="btn-fullscreen" title="Весь экран (клавиша F)">
+        ⛶ <kbd>F</kbd>
+      </button>
+      <button type="button" class="ctrl-chip" id="btn-settings" title="Настройки ведущего (клавиша O)">
+        ⚙️ <kbd>O</kbd>
+      </button>
+    </div>
+  </header>
+
+  <!-- ЭКРАНЫ ПРЕЗЕНТАЦИИ (СЦЕНЫ ДЛЯ ТВ) -->
+  <main class="deck" id="deck">
+
+    <!-- СЦЕНА 1: ТИТУЛЬНИК (ЯРКИЙ КИНОШНЫЙ СТАРТОВЫЙ ЭКРАН) -->
+    <section class="slide active" data-slide-id="hero">
+      <div class="hero-watermark" aria-hidden="true">2027</div>
+      <div class="slide-inner hero-slide">
+        <div class="festive-tag anim-item">
+          <span class="live-dot"></span>
+          <span>LIVE • Группа 1АС1 • Итоги 2026</span>
+        </div>
+        <h1 class="mega-title anim-item">
+          С НОВЫМ <span class="gold-glow">2027</span><br />ГОДОМ!
+        </h1>
+
+        <div class="countdown-row anim-item" aria-label="До Нового 2027 года">
+          <div class="cd-box">
+            <span class="cd-val" id="cd-days">00</span>
+            <span class="cd-lbl">дней</span>
+          </div>
+          <div class="cd-sep">:</div>
+          <div class="cd-box">
+            <span class="cd-val" id="cd-hours">00</span>
+            <span class="cd-lbl">часов</span>
+          </div>
+          <div class="cd-sep">:</div>
+          <div class="cd-box">
+            <span class="cd-val" id="cd-mins">00</span>
+            <span class="cd-lbl">минут</span>
+          </div>
+          <div class="cd-sep">:</div>
+          <div class="cd-box">
+            <span class="cd-val" id="cd-secs">00</span>
+            <span class="cd-lbl">секунд</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-launch anim-item" id="start-show-btn">
+          <span class="btn-launch-shine" aria-hidden="true"></span>
+          <span>ПОГНАЛИ!</span>
+          <span class="btn-launch-arrow">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- СЦЕНА 2: ТОП-3 МЕМА 2026 ГОДА (3 → 2 → 1) -->
+    <section class="slide" data-slide-id="memes2026">
+      <div class="slide-inner">
+        <div class="slide-head anim-item">
+          <span class="kicker">🔥 Итоги 2026 • Интернет-культура</span>
+          <h2 class="slide-title">Топ-3 мема 2026 года</h2>
+          <p class="slide-sub">Открываем по очереди с 3-го места к 1-му — жми на карточку или клавишу Enter!</p>
+        </div>
+
+        <div class="podium-grid" id="memes-grid"></div>
+
+        <div class="slide-action-row anim-item">
+          <button type="button" class="btn-gold" id="btn-reveal-meme">
+            Открыть 3-е место →
+          </button>
+          <button type="button" class="btn-secondary" id="btn-reset-memes" hidden>
+            ↺ Скрыть заново
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- СЦЕНА 3: ВО ЧТО ИГРАЛИ И ЧТО СМОТРЕЛИ В 2026 (ТОП-3 ФИЛЬМА / ТОП-3 ИГРЫ) -->
+    <section class="slide" data-slide-id="media2026">
+      <div class="slide-inner">
+        <div class="slide-head anim-item">
+          <span class="kicker">Итоги 2026 • Кино и игры</span>
+          <h2 class="slide-title">Топ-3 по сборам и главные игры</h2>
+          <div class="mode-switch media-switch" role="tablist" aria-label="Фильмы или игры 2026">
+            <button type="button" class="mode-btn active" data-media-tab="movies" aria-selected="true">
+              Топ-3 фильма по сборам
+            </button>
+            <button type="button" class="mode-btn" data-media-tab="games" aria-selected="false">
+              Топ-3 игры 2026
+            </button>
+          </div>
+        </div>
+
+        <div class="photo-grid photo-grid-3" id="media2026-grid"></div>
+      </div>
+    </section>
+
+    <!-- СЦЕНА 2: 1 СЕНТЯБРЯ И СООБЩЕНИЯ ИЗ ЧАТА (2 КРУПНЫХ СЛОТА) -->
+    <section class="slide" data-slide-id="sep1">
+      <div class="slide-inner">
+        <div class="slide-head anim-item">
+          <span class="kicker">📅 Как всё начиналось • 1 сентября и наш чат</span>
+          <h2 class="slide-title">Помните, как мы знакомились?</h2>
+          <p class="slide-sub">Нажми на фото или клавишу Enter, чтобы открыть крупно на весь экран</p>
+        </div>
+        <div class="photo-grid photo-grid-2" id="sep1-grid"></div>
+      </div>
+    </section>
+
+    <!-- СЦЕНА 3: ВСЕ ВМЕСТЕ (1 БОЛЬШОЕ ОБЩЕЕ ФОТО) -->
+    <section class="slide" data-slide-id="together">
+      <div class="slide-inner">
+        <div class="slide-head anim-item">
+          <span class="kicker">📸 Архив первого курса • 1АС1</span>
+          <h2 class="slide-title">Мы все вместе</h2>
+          <p class="slide-sub">Всего четыре месяца знакомы — а уже одна дружная команда!</p>
+        </div>
+        <div class="photo-grid photo-grid-1" id="together-grid"></div>
+      </div>
+    </section>
+
+    <!-- СЦЕНА 4: КРУТОЙ НОВОГОДНИЙ КВИЗ С КАДРАМИ ИЗ ФИЛЬМОВ -->
+    <section class="slide" data-slide-id="quiz">
+      <div class="slide-inner quiz-slide">
+        <div class="slide-head anim-item">
+          <span class="kicker" id="quiz-category">🎬 Кино и поп-культура • Квиз 1АС1</span>
+          <h2 class="slide-title">Новогодний квиз для зала</h2>
+        </div>
+
+        <div class="quiz-card anim-item" id="quiz-card">
+          <div class="quiz-meta">
+            <span class="quiz-step" id="quiz-step">Вопрос 1 из 10</span>
+            <div class="quiz-meta-right">
+              <button type="button" class="quiz-mini-btn" id="quiz-timer-btn" title="Запустить 15 сек таймер">
+                ⏱️ 15 сек
+              </button>
+              <span class="quiz-score" id="quiz-score">Верно: 0</span>
+            </div>
+          </div>
+
+          <div class="quiz-timer-track" id="quiz-timer-track" hidden>
+            <div class="quiz-timer-fill" id="quiz-timer-fill"></div>
+          </div>
+
+          <!-- Кадр из фильма / визуальная карточка вопроса -->
+          <div class="quiz-visual" id="quiz-visual">
+            <div class="quiz-emoji" id="quiz-emoji">🏠 👦 😱 🎄</div>
+          </div>
+
+          <h3 class="quiz-question" id="quiz-question">Загрузка вопроса...</h3>
+
+          <div class="quiz-options" id="quiz-options"></div>
+
+          <div class="quiz-footer">
+            <p class="quiz-feedback" id="quiz-feedback">Спроси зал и жми 1 / 2 / 3 (или кликни вариант)!</p>
+            <button type="button" class="btn-festive btn-sm" id="quiz-next-btn" hidden>
+              Следующий вопрос →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- СЦЕНА 5: ШУМОМЕР + ЭФФЕКТЫ АПЛОДИСМЕНТОВ (можно отключить в настройках O) -->
+    <section class="slide" data-slide-id="noise">
+      <div class="slide-inner noise-slide">
+        <div class="slide-head anim-item">
+          <span class="kicker">👏 Проверка громкости зала</span>
+          <h2 class="slide-title">Зарядим 2027 год аплодисментами!</h2>
+          <p class="slide-sub">Хлопайте и кричите громче — доведём шкалу до 100% и устроим овации с салютом!</p>
+        </div>
+
+        <div class="noise-panel anim-item" id="noise-panel">
+          <div class="noise-readout">
+            <span class="noise-percent" id="noise-percent">0%</span>
+            <span class="noise-status" id="noise-status">Включи микрофон или нажми «Запустить аплодисменты»!</span>
+          </div>
+
+          <div class="eq-bars" id="eq-bars" aria-hidden="true"></div>
+
+          <div class="charge-track">
+            <div class="charge-fill" id="charge-fill"></div>
+          </div>
+
+          <div class="noise-controls">
+            <button type="button" class="btn-festive" id="btn-mic-toggle">
+              🎙️ Включить микрофон
+            </button>
+            <button type="button" class="btn-gold" id="btn-applause-trigger" title="Клавиша A">
+              👏 Запустить аплодисменты!
+            </button>
+            <button type="button" class="btn-secondary" id="btn-manual-boost">
+              ⚡ +20% шума
+            </button>
+            <button type="button" class="btn-secondary" id="btn-noise-reset">
+              ↺ Сброс
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- СЦЕНА 6: БАРАБАН ПРЕДСКАЗАНИЙ + QR-КОД -->
+    <section class="slide" data-slide-id="roulette">
+      <div class="slide-inner roulette-qr-layout">
+        <div class="roulette-col">
+          <span class="kicker anim-item">🎰 Интерактив со зрителями</span>
+          <h2 class="slide-title anim-item">Новогодний барабан 2027</h2>
+
+          <div class="mode-switch anim-item" role="tablist" aria-label="Режим предсказаний">
+            <button type="button" class="mode-btn active" data-mode="students" aria-selected="true">
+              🎓 Для студентов
+            </button>
+            <button type="button" class="mode-btn" data-mode="teachers" aria-selected="false">
+              👩‍🏫 Для преподавателей
+            </button>
+          </div>
+
+          <div class="roulette-box anim-item" id="roulette-box">
+            <div class="roulette-label" id="roulette-label">🎓 Предсказание для студента на 2027 год</div>
+            <div class="drum-viewport" id="drum-viewport">
+              <div class="drum-highlight" aria-hidden="true"></div>
+              <span class="drum-pointer drum-pointer-left" aria-hidden="true">▶</span>
+              <span class="drum-pointer drum-pointer-right" aria-hidden="true">◀</span>
+              <div class="drum-track" id="drum-track"></div>
+              <div class="drum-shade drum-shade-top" aria-hidden="true"></div>
+              <div class="drum-shade drum-shade-bottom" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-festive btn-lg anim-item" id="btn-spin">
+            🎲 Крутить барабан!
+          </button>
+        </div>
+
+        <aside class="qr-col anim-item" aria-label="QR-код сайта">
+          <div class="qr-card">
+            <span class="qr-tag">📱 Открой на телефоне</span>
+            <div class="qr-box" id="qr-box"></div>
+            <h3 class="qr-title">Покрути барабан сам!</h3>
+            <p class="qr-desc">Наведи камеру — откроется наш сайт 1АС1 (без VPN)</p>
+            <code class="qr-url" id="qr-url-text">myfryll.github.io/1as1-new-year-2027</code>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- СЦЕНА 7: ФИНАЛ -->
+    <section class="slide" data-slide-id="finale">
+      <div class="slide-inner finale-slide anim-item">
+        <div class="finale-media">
+          <div class="media-slot" id="finale-media-slot">
+            <span class="media-emoji">📸</span>
+            <h3>Общее фото или видео 1АС1</h3>
+            <p>Закиньте сюда файл <code>assets/together/finale.jpg</code> — и он сразу появится на этом экране!</p>
+          </div>
+        </div>
+
+        <div class="finale-copy">
+          <span class="kicker">❄️ Финал выступления</span>
+          <h2 class="finale-title handwritten">С наступающим 2027 годом!</h2>
+          <p class="finale-text">
+            Дорогие преподаватели и ребята! Пусть новый год принесёт лёгкую сессию,
+            крутые моменты, крепкое здоровье и только хорошие новости.
+          </p>
+          <div class="finale-actions">
+            <span class="group-badge">Ваша группа 1АС1 🎄</span>
+            <button type="button" class="btn-festive" id="btn-finale-salute">
+              🎆 Финальный залп!
+            </button>
+            <button type="button" class="btn-gold" id="btn-finale-applause">
+              👏 Овации!
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- СЦЕНА 8: БЕСШОВНЫЙ КИНЕМАТОГРАФИЧНЫЙ ФИНАЛ (ЛЕС → 2026→2027 → САЛЮТ) -->
+    <section class="slide outro-slide" data-slide-id="outro">
+      <canvas class="outro-canvas" id="outro-canvas" aria-hidden="true"></canvas>
+
+      <div class="outro-stage" id="outro-stage">
+        <div class="outro-year-wrap" id="outro-year-wrap" aria-label="2026 переходит в 2027">
+          <div class="outro-year" id="outro-year">
+            <span class="year-static">202</span>
+            <span class="year-reel" aria-hidden="true">
+              <span class="year-reel-track" id="year-reel-track">
+                <span class="year-digit year-digit-old">6</span>
+                <span class="year-digit year-digit-new">7</span>
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <div class="outro-credits" id="outro-credits" aria-live="polite">
+          <span class="outro-kicker">С НОВЫМ 2027 ГОДОМ!</span>
+          <h2 class="outro-title">Ваша группа 1АС1</h2>
+          <p class="outro-sub">Спасибо за этот год • Увидимся в 2027-м ✨</p>
+          <div class="outro-actions">
+            <button type="button" class="btn-gold" id="btn-outro-replay">
+              ↺ Повторить финал
+            </button>
+            <button type="button" class="btn-festive" id="btn-outro-salute">
+              🎆 Залп салюта
+            </button>
+            <button type="button" class="btn-ghost" id="btn-outro-applause">
+              👏 Овации
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ПУЛЬТ ВЕДУЩЕГО ВНИЗУ -->
+  <footer class="stage-controls">
+    <button type="button" class="nav-btn" id="btn-prev" aria-label="Предыдущий экран">
+      ← Назад
+    </button>
+    <div class="dots" id="slide-dots" role="tablist" aria-label="Сцены выступления"></div>
+    <button type="button" class="nav-btn nav-btn-next" id="btn-next" aria-label="Следующий экран">
+      Далее →
+    </button>
+  </footer>
+
+  <!-- SPOTLIGHT (УВЕЛИЧЕНИЕ ФОТО / СКРИНА НА ВЕСЬ ЭКРАН ТВ) -->
+  <div class="lightbox-backdrop" id="lightbox-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="lightbox-card">
+      <button type="button" class="settings-close lightbox-close" id="lightbox-close" aria-label="Закрыть">✕</button>
+      <div class="lightbox-media" id="lightbox-media"></div>
+      <div class="lightbox-caption">
+        <span class="lightbox-tag" id="lightbox-tag"></span>
+        <h3 id="lightbox-title"></h3>
+        <p id="lightbox-desc"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- НАСТРОЙКИ ВЕДУЩЕГО (Клавиша O) -->
+  <div class="settings-backdrop" id="settings-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="settings-card">
+      <div class="settings-head">
+        <div>
+          <span class="settings-kicker">Панель ведущего • Клавиша O</span>
+          <h3>Настройки выступления</h3>
+        </div>
+        <button type="button" class="settings-close" id="settings-close" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-row" style="cursor:default;">
+          <div>
+            <strong>🎬 Вступительное интро «Весь год прошёл»</strong>
+            <span>Запустить заново тёмный экран и пролёт 2026 года</span>
+          </div>
+          <button type="button" class="btn-secondary btn-sm" id="btn-replay-intro">Повторить</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>🛠️ Админ-панель (фото и все тексты)</strong>
+            <span>Загружай фотки, правь любые тексты, квиз и барабан (клавиша E)</span>
+          </div>
+          <button type="button" class="btn-gold btn-sm" id="btn-open-admin">Открыть</button>
+        </div>
+
+        <label class="setting-row">
+          <div>
+            <strong>🎵 Громкость фона (Last Christmas)</strong>
+            <span>Файл: <code>assets/music/last-christmas.mp3</code> (вкл/выкл: B)</span>
+          </div>
+          <input type="range" id="opt-music-vol" min="0" max="100" step="5" value="25" />
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <strong>🎆 Салют в такт музыке (на всех слайдах)</strong>
+            <span>Запускает фейерверки в ритм Last Christmas по всему шоу</span>
+          </div>
+          <input type="checkbox" id="opt-beat-fireworks" checked />
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <strong>🎙️ Слайд «Шумомер + Аплодисменты»</strong>
+            <span>Выключи, если не нужен шумомер на выступлении</span>
+          </div>
+          <input type="checkbox" id="opt-noise-enabled" checked />
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <strong>🎚️ Чувствительность шумомера</strong>
+            <span>Подстрой под громкость зала и микрофона</span>
+          </div>
+          <input type="range" id="opt-noise-sens" min="1" max="5" step="1" value="3" />
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <strong>🔊 Звуковые эффекты (колонки / HDMI)</strong>
+            <span>Аплодисменты, фанфары квиза, барабан и салют</span>
+          </div>
+          <input type="checkbox" id="opt-sound-enabled" checked />
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <strong>❄️ Снег на фоне</strong>
+            <span>Можно отключить на слабом компьютере</span>
+          </div>
+          <input type="checkbox" id="opt-snow-enabled" checked />
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <strong>📺 Чистый экран телевизора</strong>
+            <span>Скрывает верхние кнопки управления</span>
+          </div>
+          <input type="checkbox" id="opt-clean-ui" />
+        </label>
+      </div>
+
+      <div class="settings-hotkeys">
+        <span><kbd>←</kbd> <kbd>→</kbd> / <kbd>Пробел</kbd> — слайды</span>
+        <span><kbd>Enter</kbd> — главное действие</span>
+        <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> — квиз</span>
+        <span><kbd>B</kbd> — музыка</span>
+        <span><kbd>A</kbd> — аплодисменты</span>
+        <span><kbd>S</kbd> — салют</span>
+        <span><kbd>M</kbd> — эффекты</span>
+        <span><kbd>P</kbd> — финал</span>
+        <span><kbd>E</kbd> — админка</span>
+        <span><kbd>F</kbd> — весь экран</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- АДМИН-ПАНЕЛЬ РЕДАКТИРОВАНИЯ ФОТО И ТЕКСТОВ (клавиша E) -->
+  <div class="admin-backdrop" id="admin-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="admin-panel">
+      <div class="admin-head">
+        <div>
+          <h3>🛠️ Админ-панель шоу 1АС1</h3>
+          <p class="admin-sub">Все изменения и загруженные фото сразу применяются на сайте и сохраняются локально</p>
+        </div>
+        <button type="button" class="settings-close" id="admin-close" aria-label="Закрыть админ-панель">✕</button>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab active" data-admin-tab="texts">📝 Тексты</button>
+        <button type="button" class="admin-tab" data-admin-tab="photos">🖼️ Фотки</button>
+        <button type="button" class="admin-tab" data-admin-tab="quiz">🎯 Квиз</button>
+        <button type="button" class="admin-tab" data-admin-tab="roulette">🎰 Барабан</button>
+      </div>
+
+      <div class="admin-body" id="admin-body"></div>
+
+      <div class="admin-footer">
+        <span class="admin-status" id="admin-status">💾 Сохраняется автоматически</span>
+        <div class="admin-footer-actions">
+          <button type="button" class="btn-secondary btn-sm" id="admin-export">📤 Экспорт JSON</button>
+          <label class="btn-secondary btn-sm admin-import-btn">
+            📥 Импорт JSON
+            <input type="file" id="admin-import-input" accept="application/json" hidden />
+          </label>
+          <button type="button" class="btn-danger btn-sm" id="admin-reset">↺ Сбросить всё</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
