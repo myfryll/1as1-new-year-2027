@@ -9,7 +9,7 @@
 </head>
 <body>
   <!-- Фоновая музыка (положи файл в assets/music/last-christmas.mp3) -->
-  <audio id="bg-music" src="./assets/music/last-christmas.mp3" loop preload="auto"></audio>
+  <audio id="bg-music" src="./assets/music/last-christmas.mp3" loop preload="metadata"></audio>
 
   <!-- Пульсирующая рамка аплодисментов -->
   <div class="applause-frame" id="applause-frame" aria-hidden="true"></div>
@@ -17,11 +17,11 @@
   <!-- Фонтан эмодзи аплодисментов -->
   <div class="applause-fountain" id="applause-fountain" aria-hidden="true"></div>
 
-  <!-- Единый живой зимний лес (фон всего шоу), снег, салют и порыв метели -->
+  <!-- Единый живой зимний лес (фон всего шоу), световая вуаль переходов, снег и салют -->
   <canvas id="forest-stage-canvas" class="forest-stage-canvas" aria-hidden="true"></canvas>
+  <div class="slide-transition-veil" id="slide-transition-veil" aria-hidden="true"></div>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
   <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
-  <canvas id="blizzard-transition-canvas" class="blizzard-transition-canvas" aria-hidden="true"></canvas>
 
   <!-- КИНЕМАТОГРАФИЧНОЕ НОВОГОДНЕЕ ИНТРО ДО 1-ГО СЛАЙДА (ЗИМНИЙ ЛЕС → ОГНИ → ЁЛКА → 1АС1) -->
   <div class="cinema-intro" id="cinema-intro" aria-label="Вступительная новогодняя анимация">
@@ -146,7 +146,106 @@
       </div>
     </section>
 
-    <!-- СЦЕНА 2: ТОП-3 МЕМА 2026 ГОДА (3 → 2 → 1) -->
+    <!-- СЦЕНА 2: КИНЕМАТОГРАФИЧНЫЙ КОЛЛАЖ 18 ФОТО «1АС1» (СРАЗУ ПОСЛЕ ТАЙМЕРА) -->
+    <section class="slide collage-slide" data-slide-id="collage">
+      <div class="collage-backdrop" id="collage-backdrop" aria-hidden="true"></div>
+
+      <!-- 0–2 сек: тёмный экран и появление «1АС1» -->
+      <div class="collage-title-overlay collage-intro-title" id="collage-intro-title" aria-hidden="true">
+        <span class="collage-kicker">НАШИ МОМЕНТЫ • 2026</span>
+        <div class="collage-mega-word">1АС1</div>
+      </div>
+
+      <!-- 2–25 сек: единая бесшовная камера по 18 фото (вылет на месте → отлёт → тур → жизнь внутри букв 1АС1) -->
+      <div class="collage-camera" id="collage-camera">
+        <div class="collage-stage" id="collage-stage"></div>
+      </div>
+
+      <!-- 19.5–25 сек: Маска-окно «1АС1» с чистой внешней золотой обводкой + диагональный блик -->
+      <div class="collage-mask-overlay" id="collage-mask-overlay" aria-live="polite">
+        <div class="collage-marvel-sheen" aria-hidden="true"></div>
+
+        <svg class="collage-mask-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <mask id="collage-1as1-mask" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5600" height="4900">
+              <rect x="-2000" y="-2000" width="5600" height="4900" fill="white" />
+              <text
+                x="800"
+                y="430"
+                text-anchor="middle"
+                dominant-baseline="central"
+                font-family="'Unbounded', system-ui, sans-serif"
+                font-weight="900"
+                font-size="430"
+                letter-spacing="-14"
+                fill="black"
+              >1АС1</text>
+            </mask>
+            <!-- Чистый внешний золотой контур без внутренних пересечений шрифта -->
+            <filter id="collage-outer-rim" x="-15%" y="-15%" width="130%" height="130%">
+              <feMorphology in="SourceAlpha" operator="dilate" radius="4.5" result="dilated" />
+              <feComposite in="dilated" in2="SourceAlpha" operator="out" result="rim" />
+              <feFlood flood-color="#ffd166" flood-opacity="1" result="goldColor" />
+              <feComposite in="goldColor" in2="rim" operator="in" result="goldRim" />
+              <feGaussianBlur in="goldRim" stdDeviation="8" result="softGlow" />
+              <feMerge>
+                <feMergeNode in="softGlow" />
+                <feMergeNode in="goldRim" />
+              </feMerge>
+            </filter>
+          </defs>
+          <rect x="-2000" y="-2000" width="5600" height="4900" fill="#03060f" mask="url(#collage-1as1-mask)" />
+          <text
+            class="collage-mask-outline"
+            x="800"
+            y="430"
+            text-anchor="middle"
+            dominant-baseline="central"
+            font-family="'Unbounded', system-ui, sans-serif"
+            font-weight="900"
+            font-size="430"
+            letter-spacing="-14"
+            fill="#000"
+            filter="url(#collage-outer-rim)"
+          >1АС1</text>
+        </svg>
+
+        <div class="collage-mask-footer">
+          <span class="collage-kicker">2026-2027</span>
+          <div class="collage-outro-actions">
+            <button type="button" class="btn-gold btn-sm" id="btn-collage-replay">
+              ↺ Повторить анимацию
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- СЦЕНА 3: 1 СЕНТЯБРЯ И СООБЩЕНИЯ ИЗ ЧАТА (2 КРУПНЫХ СЛОТА) -->
+    <section class="slide" data-slide-id="sep1">
+      <div class="slide-inner">
+        <div class="slide-head anim-item">
+          <span class="kicker">📅 Как всё начиналось • 1 сентября и наш чат</span>
+          <h2 class="slide-title">Начало</h2>
+          <p class="slide-sub">Нажми на фото или клавишу Enter, чтобы открыть крупно на весь экран</p>
+        </div>
+        <div class="photo-grid photo-grid-2" id="sep1-grid"></div>
+      </div>
+    </section>
+
+    <!-- СЦЕНА 4: ВСЕ ВМЕСТЕ (1 БОЛЬШОЕ ОБЩЕЕ ФОТО) -->
+    <section class="slide" data-slide-id="together">
+      <div class="slide-inner">
+        <div class="slide-head anim-item">
+          <span class="kicker">📸 Архив первого курса • 1АС1</span>
+          <h2 class="slide-title">Мы все вместе</h2>
+          <p class="slide-sub">Всего четыре месяца знакомы — а уже одна дружная команда!</p>
+        </div>
+        <div class="photo-grid photo-grid-1" id="together-grid"></div>
+      </div>
+    </section>
+
+    <!-- СЦЕНА 5: ТОП-3 МЕМА 2026 ГОДА (3 → 2 → 1) -->
     <section class="slide" data-slide-id="memes2026">
       <div class="slide-inner">
         <div class="slide-head anim-item">
@@ -165,50 +264,6 @@
             ↺ Скрыть заново
           </button>
         </div>
-      </div>
-    </section>
-
-    <!-- СЦЕНА 3: ВО ЧТО ИГРАЛИ И ЧТО СМОТРЕЛИ В 2026 (ТОП-3 ФИЛЬМА / ТОП-3 ИГРЫ) -->
-    <section class="slide" data-slide-id="media2026">
-      <div class="slide-inner">
-        <div class="slide-head anim-item">
-          <span class="kicker">Итоги 2026 • Кино и игры</span>
-          <h2 class="slide-title">Топ-3 по сборам и главные игры</h2>
-          <div class="mode-switch media-switch" role="tablist" aria-label="Фильмы или игры 2026">
-            <button type="button" class="mode-btn active" data-media-tab="movies" aria-selected="true">
-              Топ-3 фильма по сборам
-            </button>
-            <button type="button" class="mode-btn" data-media-tab="games" aria-selected="false">
-              Топ-3 игры 2026
-            </button>
-          </div>
-        </div>
-
-        <div class="photo-grid photo-grid-3" id="media2026-grid"></div>
-      </div>
-    </section>
-
-    <!-- СЦЕНА 2: 1 СЕНТЯБРЯ И СООБЩЕНИЯ ИЗ ЧАТА (2 КРУПНЫХ СЛОТА) -->
-    <section class="slide" data-slide-id="sep1">
-      <div class="slide-inner">
-        <div class="slide-head anim-item">
-          <span class="kicker">📅 Как всё начиналось • 1 сентября и наш чат</span>
-          <h2 class="slide-title">Начало</h2>
-          <p class="slide-sub">Нажми на фото или клавишу Enter, чтобы открыть крупно на весь экран</p>
-        </div>
-        <div class="photo-grid photo-grid-2" id="sep1-grid"></div>
-      </div>
-    </section>
-
-    <!-- СЦЕНА 3: ВСЕ ВМЕСТЕ (1 БОЛЬШОЕ ОБЩЕЕ ФОТО) -->
-    <section class="slide" data-slide-id="together">
-      <div class="slide-inner">
-        <div class="slide-head anim-item">
-          <span class="kicker">📸 Архив первого курса • 1АС1</span>
-          <h2 class="slide-title">Мы все вместе</h2>
-          <p class="slide-sub">Всего четыре месяца знакомы — а уже одна дружная команда!</p>
-        </div>
-        <div class="photo-grid photo-grid-1" id="together-grid"></div>
       </div>
     </section>
 

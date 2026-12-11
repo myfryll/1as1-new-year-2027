@@ -36,63 +36,7 @@ const MEMES_2026 = [
   },
 ];
 
-// Слайд 3: ТОП-3 ФИЛЬМА ПО СБОРАМ И ТОП-3 ИГРЫ 2026 ГОДА
-const MEDIA_2026 = {
-  movies: [
-    {
-      src: './assets/rewind/movie-1.jpg',
-      emoji: '🕷️',
-      tag: '1 место',
-      metric: '~$2,5 млрд',
-      title: 'Человек-паук: Новый день',
-      desc: 'Абсолютный кассовый рекордсмен 2026 года — один из самых кассовых фильмов в истории.',
-    },
-    {
-      src: './assets/rewind/movie-2.jpg',
-      emoji: '🏛️',
-      tag: '2 место',
-      metric: '~$1,68 млрд',
-      title: 'Одиссея',
-      desc: 'Масштабный эпик Кристофера Нолана — самый кассовый фильм в истории студии Universal.',
-    },
-    {
-      src: './assets/rewind/movie-3.jpg',
-      emoji: '🧸',
-      tag: '3 место',
-      metric: '~$669 млн',
-      title: 'История игрушек 5',
-      desc: '',
-    },
-  ],
-  games: [
-    {
-      src: './assets/rewind/game-1.jpg',
-      emoji: '🌴',
-      tag: '1 место',
-      metric: 'Игра года',
-      title: 'Grand Theft Auto VI (GTA 6)',
-      desc: 'Безоговорочная игра года и десятилетия — тут даже спорить не о чем.',
-    },
-    {
-      src: './assets/rewind/game-2.jpg',
-      emoji: '🧟',
-      tag: '2 место',
-      metric: '8+ млн копий',
-      title: 'Resident Evil Requiem',
-      desc: 'Главный хоррор-хит 2026 года, который побил рекорды продаж серии.',
-    },
-    {
-      src: './assets/rewind/game-3.jpg',
-      emoji: '🏎️',
-      tag: '3 место',
-      metric: 'Хит гонок',
-      title: 'Forza Horizon 6',
-      desc: 'Главный гоночный хит года с потрясающей графикой и огромным открытым миром.',
-    },
-  ],
-};
-
-// Слайд 2: 1 сентября и скрин чата (закинь свои файлы в assets/sep1/)
+// Слайд 3: 1 сентября и скрин чата (закинь свои файлы в assets/sep1/)
 const SEP1_PHOTOS = [
   {
     src: './assets/sep1/sep1-photo.jpg',
@@ -460,20 +404,13 @@ function triggerApplauseEffect(withFireworks = true) {
 }
 
 // =======================================================
-//  4. ГИРЛЯНДА НАВЕРХУ
+//  4. ДЕТЕКТ МОБИЛЬНЫХ + СТАРТОВЫЙ SLIDE ИЗ QR (?slide=...)
 // =======================================================
 const isMobile = () => window.innerWidth <= 680;
-
-function buildGarland() {
-  const garland = document.getElementById('garland');
-  if (!garland) return;
-  const colors = ['red', 'gold', 'green', 'blue'];
-  const count = isMobile() ? 10 : Math.max(16, Math.floor(window.innerWidth / 52));
-  garland.innerHTML = Array.from({ length: count }, (_, i) => {
-    return `<span class="bulb ${colors[i % colors.length]}"></span>`;
-  }).join('');
-}
-buildGarland();
+const INITIAL_SLIDE_ID = (() => {
+  const param = new URLSearchParams(window.location.search).get('slide') || window.location.hash.replace(/^#/, '');
+  return param && document.querySelector(`.slide[data-slide-id="${param}"]`) ? param : null;
+})();
 
 // =======================================================
 //  5. НАВИГАЦИЯ ПО СЦЕНАМ
@@ -543,10 +480,18 @@ function applySlideClasses() {
   closeLightbox();
 }
 
+const slideTransitionVeil = document.getElementById('slide-transition-veil');
+
+function triggerSlideVeil() {
+  if (!slideTransitionVeil) return;
+  slideTransitionVeil.classList.remove('pulse');
+  void slideTransitionVeil.offsetWidth;
+  slideTransitionVeil.classList.add('pulse');
+}
+
 function goToSlide(index) {
   const clamped = Math.max(0, Math.min(activeSlides.length - 1, index));
   if (clamped === currentSlideIndex) return;
-  const prevIndex = currentSlideIndex;
   const prevId = getCurrentSlideId();
   currentSlideIndex = clamped;
   applySlideClasses();
@@ -554,11 +499,21 @@ function goToSlide(index) {
   if (typeof glideForestCameraTo === 'function') {
     glideForestCameraTo(clamped);
   }
-  if (typeof triggerBlizzardTransition === 'function' && !isIntroVisible() && getCurrentSlideId() !== 'outro') {
-    triggerBlizzardTransition(clamped > prevIndex ? -1 : 1);
-  }
 
   const nextId = getCurrentSlideId();
+  if (!isIntroVisible() && nextId !== 'outro' && (nextId !== 'collage' || prevId === 'collage')) {
+    triggerSlideVeil();
+  }
+
+  if (prevId === 'collage' && nextId !== 'collage' && typeof exitCollageSeamless === 'function') {
+    exitCollageSeamless();
+  } else if (prevId === 'collage' && nextId !== 'collage' && typeof stopCollageShow === 'function') {
+    stopCollageShow();
+  }
+  if (nextId === 'collage' && typeof runCollageShow === 'function') {
+    runCollageShow();
+  }
+
   if (prevId === 'outro' && nextId !== 'outro' && typeof stopOutroCinema === 'function') {
     stopOutroCinema();
   }
@@ -1240,11 +1195,12 @@ document.getElementById('btn-start-intro').addEventListener('click', startCinema
 document.getElementById('btn-skip-intro').addEventListener('click', finishCinemaIntro);
 document.getElementById('btn-replay-intro').addEventListener('click', replayCinemaIntro);
 
-initWinterScene();
-startWinterRender();
-window.addEventListener('resize', () => {
-  if (isIntroVisible()) initWinterScene();
-});
+if (INITIAL_SLIDE_ID) {
+  cinemaIntro.classList.add('hidden');
+} else {
+  initWinterScene();
+  startWinterRender();
+}
 
 // Свайпы влево/вправо на телефонах
 let touchStartX = 0;
@@ -1328,6 +1284,7 @@ if (optBeatFireworks) {
   optBeatFireworks.addEventListener('change', () => {
     settings.beatFireworks = optBeatFireworks.checked;
     saveSettings();
+    if (settings.beatFireworks && !bgMusic.paused) startGlobalBeatLoop();
   });
 }
 
@@ -1379,8 +1336,8 @@ function handleStageEnter() {
     runLaunchAnimation();
   } else if (id === 'memes2026') {
     revealNextMeme();
-  } else if (id === 'media2026') {
-    switchMedia2026Tab(currentMediaTab === 'movies' ? 'games' : 'movies');
+  } else if (id === 'collage') {
+    if (typeof runCollageShow === 'function') runCollageShow();
   } else if (id === 'sep1') {
     cycleLightbox(SEP1_PHOTOS);
   } else if (id === 'together') {
@@ -1768,25 +1725,6 @@ btnResetMemes.addEventListener('click', () => {
   renderMemes2026();
 });
 renderMemes2026();
-
-// Топ-3 фильма и Топ-3 игры 2026
-const mediaTabBtns = Array.from(document.querySelectorAll('[data-media-tab]'));
-let currentMediaTab = 'movies';
-
-function switchMedia2026Tab(tab) {
-  currentMediaTab = tab;
-  mediaTabBtns.forEach((b) => {
-    const isActive = b.dataset.mediaTab === tab;
-    b.classList.toggle('active', isActive);
-    b.setAttribute('aria-selected', String(isActive));
-  });
-  renderPhotoGrid('media2026-grid', MEDIA_2026[tab]);
-}
-
-mediaTabBtns.forEach((btn) => {
-  btn.addEventListener('click', () => switchMedia2026Tab(btn.dataset.mediaTab));
-});
-switchMedia2026Tab('movies');
 
 function renderFinaleMedia() {
   const slot = document.getElementById('finale-media-slot');
@@ -2390,29 +2328,43 @@ function resizeSnow() {
   }));
 }
 
-function animateSnow(ts) {
-  const minInterval = isMobile() ? 33 : 0;
-  const hiddenByScene = isIntroVisible() || getCurrentSlideId() === 'outro';
-  if (settings.snowEnabled && !hiddenByScene && ts - lastSnowFrame >= minInterval) {
-    lastSnowFrame = ts;
-    snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-    snowCtx.fillStyle = 'rgba(255, 252, 245, 0.72)';
-    for (const f of flakes) {
-      f.y += f.vy * (isMobile() ? 1.6 : 1);
-      f.x += f.vx;
-      if (f.y > snowCanvas.height + 5) {
-        f.y = -5;
-        f.x = Math.random() * snowCanvas.width;
-      }
-      if (f.x > snowCanvas.width + 5) f.x = -5;
-      if (f.x < -5) f.x = snowCanvas.width + 5;
+let snowCleared = false;
 
-      snowCtx.beginPath();
-      snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      snowCtx.fill();
-    }
-  }
+function animateSnow(ts) {
   requestAnimationFrame(animateSnow);
+  const curId = getCurrentSlideId();
+  const hiddenByScene =
+    document.hidden || !settings.snowEnabled || isIntroVisible() || curId === 'outro' || curId === 'collage';
+
+  if (hiddenByScene) {
+    if (!snowCleared) {
+      snowCleared = true;
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+    }
+    return;
+  }
+
+  const minInterval = isMobile() ? 33 : 0;
+  if (ts - lastSnowFrame < minInterval) return;
+
+  snowCleared = false;
+  lastSnowFrame = ts;
+  snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+  snowCtx.fillStyle = 'rgba(255, 252, 245, 0.72)';
+  for (const f of flakes) {
+    f.y += f.vy * (isMobile() ? 1.6 : 1);
+    f.x += f.vx;
+    if (f.y > snowCanvas.height + 5) {
+      f.y = -5;
+      f.x = Math.random() * snowCanvas.width;
+    }
+    if (f.x > snowCanvas.width + 5) f.x = -5;
+    if (f.x < -5) f.x = snowCanvas.width + 5;
+
+    snowCtx.beginPath();
+    snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    snowCtx.fill();
+  }
 }
 
 const fwCanvas = document.getElementById('fireworks-canvas');
@@ -2501,108 +2453,17 @@ resizeSnow();
 requestAnimationFrame(animateSnow);
 resizeFireworks();
 
+let resizeDebounceTimer = null;
 window.addEventListener('resize', () => {
-  buildGarland();
-  resizeSnow();
-  resizeFireworks();
-  resizeBlizzardCanvas();
-  resizeOutroCanvas();
-  resizeForestStage();
+  clearTimeout(resizeDebounceTimer);
+  resizeDebounceTimer = setTimeout(() => {
+    if (isIntroVisible()) initWinterScene();
+    resizeSnow();
+    resizeFireworks();
+    resizeOutroCanvas();
+    resizeForestStage();
+  }, 150);
 });
-
-// =======================================================
-//  13. ПОРЫВ МЕТЕЛИ ПРИ ПЕРЕКЛЮЧЕНИИ СЛАЙДОВ
-// =======================================================
-const blizzardCanvas = document.getElementById('blizzard-transition-canvas');
-const blizzardCtx = blizzardCanvas.getContext('2d');
-let blizzardRaf = null;
-let blizzardParticles = [];
-let blizzardStart = 0;
-let blizzardDir = -1;
-const BLIZZARD_DURATION = 480;
-
-function resizeBlizzardCanvas() {
-  blizzardCanvas.width = window.innerWidth;
-  blizzardCanvas.height = window.innerHeight;
-}
-resizeBlizzardCanvas();
-
-function triggerBlizzardTransition(dir = -1) {
-  if (!settings.snowEnabled || isMobile()) return;
-  resizeBlizzardCanvas();
-  blizzardDir = dir;
-  blizzardStart = performance.now();
-  const W = blizzardCanvas.width;
-  const H = blizzardCanvas.height;
-  const count = isMobile() ? 42 : 115;
-
-  blizzardParticles = Array.from({ length: count }, () => {
-    const isGold = Math.random() < 0.34;
-    const startX = dir < 0 ? W + Math.random() * W * 0.35 : -Math.random() * W * 0.35;
-    return {
-      x: startX,
-      y: Math.random() * H * 1.1 - H * 0.05,
-      vx: dir * (W * (0.048 + Math.random() * 0.042)),
-      vy: (Math.random() - 0.35) * 7.5,
-      size: isGold ? 1.8 + Math.random() * 2.4 : 1.5 + Math.random() * 3.0,
-      streak: 24 + Math.random() * 58,
-      gold: isGold,
-      alpha: 0.45 + Math.random() * 0.55,
-    };
-  });
-
-  if (blizzardRaf) cancelAnimationFrame(blizzardRaf);
-  blizzardRaf = requestAnimationFrame(renderBlizzardTransition);
-}
-
-function renderBlizzardTransition(now) {
-  const elapsed = now - blizzardStart;
-  const p = Math.min(1, elapsed / BLIZZARD_DURATION);
-  const W = blizzardCanvas.width;
-  const H = blizzardCanvas.height;
-  blizzardCtx.clearRect(0, 0, W, H);
-
-  if (p >= 1) {
-    blizzardRaf = null;
-    blizzardParticles = [];
-    return;
-  }
-
-  // Плавная огибающая прозрачности: быстрый вход, мягкое растворение
-  const env = p < 0.28 ? p / 0.28 : 1 - (p - 0.28) / 0.72;
-
-  // Лёгкая световая волна-порыв, «сметающая» слайд
-  const bandX = blizzardDir < 0 ? W * (1.18 - p * 1.42) : W * (-0.18 + p * 1.42);
-  const bandW = W * 0.28;
-  const grad = blizzardCtx.createLinearGradient(bandX - bandW, 0, bandX + bandW, 0);
-  grad.addColorStop(0, 'rgba(200, 232, 255, 0)');
-  grad.addColorStop(0.45, `rgba(215, 238, 255, ${0.1 * env})`);
-  grad.addColorStop(0.55, `rgba(255, 214, 118, ${0.12 * env})`);
-  grad.addColorStop(1, 'rgba(255, 214, 118, 0)');
-  blizzardCtx.fillStyle = grad;
-  blizzardCtx.fillRect(0, 0, W, H);
-
-  // Поток снежинок и золотых искр со шлейфом скорости
-  blizzardCtx.lineCap = 'round';
-  for (let i = 0; i < blizzardParticles.length; i++) {
-    const pt = blizzardParticles[i];
-    pt.x += pt.vx;
-    pt.y += pt.vy;
-    const a = pt.alpha * env;
-    if (a <= 0.02) continue;
-
-    blizzardCtx.strokeStyle = pt.gold
-      ? `rgba(255, 214, 112, ${a})`
-      : `rgba(232, 244, 255, ${a * 0.9})`;
-    blizzardCtx.lineWidth = pt.size;
-    blizzardCtx.beginPath();
-    blizzardCtx.moveTo(pt.x, pt.y);
-    blizzardCtx.lineTo(pt.x - blizzardDir * pt.streak, pt.y - pt.vy * 2.2);
-    blizzardCtx.stroke();
-  }
-
-  blizzardRaf = requestAnimationFrame(renderBlizzardTransition);
-}
 
 // =======================================================
 //  14. БЕСШОВНЫЙ ПОЛНОЭКРАННЫЙ ФИНАЛ:
@@ -3359,12 +3220,26 @@ function triggerSiteBeatFirework(strong = false) {
   }
 }
 
+let globalBeatRaf = null;
+
+function startGlobalBeatLoop() {
+  if (!globalBeatRaf && settings.beatFireworks && !bgMusic.paused && !document.hidden) {
+    globalBeatRaf = requestAnimationFrame(globalMusicBeatLoop);
+  }
+}
+
+bgMusic.addEventListener('play', startGlobalBeatLoop);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) startGlobalBeatLoop();
+});
+
 function globalMusicBeatLoop(nowMs) {
-  requestAnimationFrame(globalMusicBeatLoop);
-  if (!settings.beatFireworks || bgMusic.paused) return;
-  if (isIntroVisible()) return;
-  // На финальном слайде салютами управляет сам outro (после 6.25с)
-  if (getCurrentSlideId() === 'outro') return;
+  if (document.hidden || !settings.beatFireworks || bgMusic.paused) {
+    globalBeatRaf = null;
+    return;
+  }
+  globalBeatRaf = requestAnimationFrame(globalMusicBeatLoop);
+  if (isIntroVisible() || getCurrentSlideId() === 'outro') return;
 
   ensureMusicAnalyser();
   const minGap = isMobile() ? 1650 : 1050; // красиво на сильные доли (каждые ~2–4 бита), без перегруза
@@ -3397,12 +3272,10 @@ function globalMusicBeatLoop(nowMs) {
     }
   }
 }
-requestAnimationFrame(globalMusicBeatLoop);
 
 // API для Админ-панели (admin.js)
 window.SHOW_APP = {
   MEMES_2026,
-  MEDIA_2026,
   SEP1_PHOTOS,
   TOGETHER_PHOTOS,
   QUIZ_DATA,
@@ -3419,7 +3292,6 @@ window.SHOW_APP = {
   },
   rerenderAll: () => {
     renderMemes2026();
-    switchMedia2026Tab(currentMediaTab);
     renderPhotoGrid('sep1-grid', SEP1_PHOTOS);
     renderPhotoGrid('together-grid', TOGETHER_PHOTOS);
     renderFinaleMedia();
@@ -3448,10 +3320,10 @@ let forestMoodIdx = 0;
 // Мягкие оттенки неба/дымки для разных участков пути по лесу
 const FOREST_MOODS = [
   { r: 255, g: 212, b: 118, a: 0.16 }, // 0: hero — тёплое золото старта
-  { r: 255, g: 186, b: 104, a: 0.14 }, // 1: memes2026
-  { r: 120, g: 185, b: 255, a: 0.15 }, // 2: media2026 — киношный сапфир
-  { r: 255, g: 205, b: 125, a: 0.14 }, // 3: sep1 — тёплая ностальгия
-  { r: 140, g: 235, b: 195, a: 0.13 }, // 4: together — хвойный изумруд
+  { r: 255, g: 208, b: 120, a: 0.16 }, // 1: collage — тёплое золото воспоминаний 1АС1
+  { r: 255, g: 205, b: 125, a: 0.14 }, // 2: sep1 — тёплая ностальгия
+  { r: 140, g: 235, b: 195, a: 0.13 }, // 3: together — хвойный изумруд
+  { r: 255, g: 186, b: 104, a: 0.14 }, // 4: memes2026 — тёплый янтарь
   { r: 255, g: 195, b: 110, a: 0.15 }, // 5: quiz
   { r: 255, g: 120, b: 145, a: 0.15 }, // 6: noise — тёплый рубин оваций
   { r: 255, g: 214, b: 112, a: 0.16 }, // 7: roulette — золотой барабан
@@ -3506,9 +3378,10 @@ let lastForestFrame = 0;
 function renderForestStage(now) {
   requestAnimationFrame(renderForestStage);
 
-  // Не тратим GPU, пока поверх полностью идёт стартовое интро или тёмный финал уже перекрыл экран
-  if (isIntroVisible()) return;
-  if (getCurrentSlideId() === 'outro' && outroActive && (now - outroStart) / 1000 > 2.2) return;
+  // Не тратим GPU, пока вкладка скрыта, активно интро, коллаж или тёмный финал
+  const curId = getCurrentSlideId();
+  if (document.hidden || isIntroVisible() || curId === 'collage') return;
+  if (curId === 'outro' && outroActive && (now - outroStart) / 1000 > 2.2) return;
   if (isMobile() && now - lastForestFrame < 33) return;
   lastForestFrame = now;
 
@@ -3655,11 +3528,10 @@ function preloadAllMedia() {
 
   const urls = new Set();
   MEMES_2026.forEach((x) => x.src && urls.add(x.src));
-  MEDIA_2026.movies.forEach((x) => x.src && urls.add(x.src));
-  MEDIA_2026.games.forEach((x) => x.src && urls.add(x.src));
   SEP1_PHOTOS.forEach((x) => x.src && urls.add(x.src));
   TOGETHER_PHOTOS.forEach((x) => x.src && urls.add(x.src));
   QUIZ_DATA.forEach((x) => x.image && urls.add(x.image));
+  for (let i = 1; i <= 18; i++) urls.add(`./assets/collage/${i}.webp`);
   if (FINALE_PHOTO_SRC) urls.add(FINALE_PHOTO_SRC);
   urls.add('./assets/qr-1as1.svg');
 
@@ -3721,7 +3593,273 @@ function preloadAllMedia() {
   setTimeout(finishPreload, 4500);
 }
 
-// Инициализация настроек и слайдов
+// =======================================================
+//  18. КИНЕМАТОГРАФИЧНЫЙ КОЛЛАЖ 18 ФОТО «1АС1» (25 СЕК)
+// =======================================================
+const COLLAGE_LAYOUT = [
+  { src: './assets/collage/1.webp', x: 3, y: 5, w: 17.5, h: 21, rot: -2.5 },
+  { src: './assets/collage/2.webp', x: 21.5, y: 3, w: 15.5, h: 22, rot: 1.8 },
+  { src: './assets/collage/3.webp', x: 38, y: 4, w: 18.5, h: 21, rot: -1.4 },
+  { src: './assets/collage/4.webp', x: 57.5, y: 3, w: 15.5, h: 22, rot: 2.1 },
+  { src: './assets/collage/5.webp', x: 74, y: 5, w: 22, h: 23, rot: -1.8 },
+  { src: './assets/collage/9.webp', x: 2.5, y: 28, w: 13.5, h: 42, rot: 1.5, isPortrait: true },
+  { src: './assets/collage/6.webp', x: 17, y: 27, w: 17, h: 24, rot: -2.0 },
+  { src: './assets/collage/7.webp', x: 35, y: 27, w: 21, h: 25, rot: 1.2 },
+  { src: './assets/collage/11.webp', x: 57, y: 27, w: 13, h: 42, rot: -1.6, isPortrait: true },
+  { src: './assets/collage/8.webp', x: 71, y: 30, w: 16, h: 21, rot: 2.2 },
+  { src: './assets/collage/13.webp', x: 87.5, y: 29, w: 10.5, h: 39, rot: -2.2, isPortrait: true },
+  { src: './assets/collage/10.webp', x: 17, y: 53, w: 17.5, h: 21, rot: 1.7 },
+  { src: './assets/collage/12.webp', x: 35.5, y: 54, w: 20.5, h: 23, rot: -1.3 },
+  { src: './assets/collage/14.webp', x: 71, y: 53, w: 16, h: 21, rot: -1.9 },
+  { src: './assets/collage/15.webp', x: 3, y: 72, w: 19, h: 22, rot: -1.5 },
+  { src: './assets/collage/16.webp', x: 23, y: 76, w: 20, h: 20, rot: 1.4 },
+  { src: './assets/collage/17.webp', x: 44, y: 78, w: 22, h: 19, rot: -1.1 },
+  { src: './assets/collage/18.webp', x: 67, y: 75, w: 29, h: 21, rot: 1.6 },
+];
+
+// Порядок вылета волн по зонам кадра, чтобы каждая тройка фото приземлялась ровно там, куда сейчас смотрит камера!
+const COLLAGE_WAVE_ORDER = [
+  [0, 1, 6],   // Волна 1: верх-лево (1, 2, 6)
+  [2, 5, 7],   // Волна 2: центр-верх и левый портрет (3, 9, 7)
+  [3, 4, 9],   // Волна 3: право-верх (4, 5, 8)
+  [8, 10, 13], // Волна 4: правые портреты и центр-право (11, 13, 14)
+  [11, 12, 14],// Волна 5: нижний-лево и центр (10, 12, 15)
+  [15, 16, 17],// Волна 6: нижний панорамный край (16, 17, 18)
+];
+
+const collageSlideEl = document.querySelector('[data-slide-id="collage"]');
+const collageStageEl = document.getElementById('collage-stage');
+const collageIntroTitle = document.getElementById('collage-intro-title');
+const collageMaskOverlay = document.getElementById('collage-mask-overlay');
+const btnCollageReplay = document.getElementById('btn-collage-replay');
+
+let collageCards = [];
+let collageTimers = [];
+let collageExitTimer = null;
+
+function clearCollageTimers() {
+  collageTimers.forEach((id) => clearTimeout(id));
+  collageTimers = [];
+  if (collageExitTimer) {
+    clearTimeout(collageExitTimer);
+    collageExitTimer = null;
+  }
+}
+
+function initCollageCards() {
+  if (!collageStageEl) return;
+  collageStageEl.innerHTML = '';
+
+  const lightboxItems = COLLAGE_LAYOUT.map((item, idx) => ({
+    src: item.src,
+    emoji: '📸',
+    tag: `1АС1 • Момент #${idx + 1}`,
+    title: 'Наши моменты 2026',
+    desc: `Фото #${idx + 1} из 18 — группа 1АС1`,
+    _loaded: true,
+  }));
+
+  collageCards = COLLAGE_LAYOUT.map((item, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `collage-card${item.isPortrait ? ' is-portrait' : ''}`;
+    btn.setAttribute('aria-label', `Фото группы 1АС1 #${idx + 1}`);
+
+    const dirX = ((idx % 3) - 1) * 90 + (item.x - 50) * 1.4;
+    const dirY = (item.y - 45) * 1.5 + (idx % 2 === 0 ? -1 : 1) * 40;
+    const fromRot = (item.rot * 2.4).toFixed(1);
+    const rotAlt = (item.rot + (idx % 2 === 0 ? 1.1 : -1.1)).toFixed(1);
+    const driftX = (idx % 2 === 0 ? 1 : -1) * (2.5 + (idx % 3));
+    const driftY = (idx % 3 === 0 ? -1 : 1) * (3 + (idx % 4));
+
+    btn.style.setProperty('--x', `${item.x}%`);
+    btn.style.setProperty('--y', `${item.y}%`);
+    btn.style.setProperty('--w', `${item.w}%`);
+    btn.style.setProperty('--h', `${item.h}%`);
+    btn.style.setProperty('--rot', `${item.rot}deg`);
+    btn.style.setProperty('--rot-alt', `${rotAlt}deg`);
+    btn.style.setProperty('--from-x', `${Math.round(dirX)}px`);
+    btn.style.setProperty('--from-y', `${Math.round(dirY)}px`);
+    btn.style.setProperty('--from-rot', `${fromRot}deg`);
+    btn.style.setProperty('--float-dur', `${(4.6 + (idx % 5) * 0.45).toFixed(2)}s`);
+    btn.style.setProperty('--float-delay', `${((idx % 6) * 0.22).toFixed(2)}s`);
+    btn.style.setProperty('--drift-x', `${driftX}px`);
+    btn.style.setProperty('--drift-y', `${driftY}px`);
+    btn.style.zIndex = String(3 + (idx % 5));
+
+    const img = document.createElement('img');
+    img.src = item.src;
+    img.alt = `Момент 1АС1 #${idx + 1}`;
+    img.decoding = 'async';
+    img.loading = 'lazy';
+    btn.appendChild(img);
+
+    btn.addEventListener('click', () => openLightbox(lightboxItems, idx));
+    collageStageEl.appendChild(btn);
+    return btn;
+  });
+}
+
+function exitCollageSeamless() {
+  clearCollageTimers();
+  document.body.classList.remove('is-collage-active', 'collage-controls-ready');
+  if (!collageSlideEl) return;
+
+  collageSlideEl.classList.add('collage-exiting');
+  SFX.cinemaPulse(392.0);
+  triggerSlideVeil();
+
+  collageExitTimer = setTimeout(() => {
+    collageExitTimer = null;
+    collageSlideEl.classList.remove('collage-exiting');
+    stopCollageShow();
+  }, 950);
+}
+
+function stopCollageShow() {
+  clearCollageTimers();
+  document.body.classList.remove('is-collage-active', 'collage-controls-ready');
+  if (!collageSlideEl) return;
+  collageSlideEl.classList.remove(
+    'collage-exiting',
+    'phase-cam-1',
+    'phase-cam-2',
+    'phase-cam-3',
+    'phase-dark',
+    'phase-pullback',
+    'phase-composed',
+    'phase-zoom',
+    'phase-alive',
+    'phase-finale'
+  );
+  collageIntroTitle?.classList.remove('visible', 'fade-up');
+  collageMaskOverlay?.classList.remove('visible', 'settled');
+  collageCards.forEach((card) => card.classList.remove('entered'));
+}
+
+function runCollageShow() {
+  if (!collageSlideEl) return;
+  if (!collageCards.length) initCollageCards();
+  stopCollageShow();
+
+  // Скрываем верхние и нижние поля с 0-й секунды для полноэкранного эффекта кино
+  document.body.classList.add('is-collage-active');
+
+  // Сбрасываем стили без рывка перед стартом 25-секундной сцены
+  void collageSlideEl.offsetWidth;
+
+  // 1. 0–2 сек: Чёрный экран и появление надписи «1АС1»
+  collageSlideEl.classList.add('phase-dark');
+  collageIntroTitle?.classList.add('visible');
+  SFX.cinemaPulse(220);
+
+  collageTimers.push(
+    setTimeout(() => {
+      if (getCurrentSlideId() !== 'collage') return;
+      collageIntroTitle?.classList.add('fade-up');
+    }, 1750)
+  );
+
+  // 2. 2–9.8 сек (Единый бесшовный кадр!):
+  //    Камера скользит по зонам коллажа, а волны фото вылетают прямо перед объективом на свои реальные места!
+  collageTimers.push(
+    setTimeout(() => {
+      if (getCurrentSlideId() !== 'collage') return;
+      collageSlideEl.classList.add('phase-cam-1');
+    }, 2000)
+  );
+  collageTimers.push(
+    setTimeout(() => {
+      if (getCurrentSlideId() !== 'collage') return;
+      collageSlideEl.classList.remove('phase-cam-1');
+      collageSlideEl.classList.add('phase-cam-2');
+    }, 4500)
+  );
+  collageTimers.push(
+    setTimeout(() => {
+      if (getCurrentSlideId() !== 'collage') return;
+      collageSlideEl.classList.remove('phase-cam-2');
+      collageSlideEl.classList.add('phase-cam-3');
+    }, 7000)
+  );
+
+  const waveStarts = [2000, 3250, 4500, 5750, 7000, 8250];
+  const waveTones = [261.63, 293.66, 329.63, 349.23, 392.0, 440.0];
+
+  waveStarts.forEach((waveMs, wIdx) => {
+    collageTimers.push(
+      setTimeout(() => {
+        if (getCurrentSlideId() !== 'collage') return;
+        SFX.cinemaPulse(waveTones[wIdx % waveTones.length]);
+      }, waveMs)
+    );
+
+    const indices = COLLAGE_WAVE_ORDER[wIdx] || [];
+    indices.forEach((cardIdx, j) => {
+      collageTimers.push(
+        setTimeout(() => {
+          if (getCurrentSlideId() !== 'collage') return;
+          collageCards[cardIdx]?.classList.add('entered');
+          SFX.tick();
+        }, waveMs + j * 180)
+      );
+    });
+  });
+
+  // 3. 9.8–13.5 сек: Бесшовный pull-back той же камеры назад ко всем 18 фото
+  collageTimers.push(
+    setTimeout(() => {
+      if (getCurrentSlideId() !== 'collage') return;
+      collageSlideEl.classList.remove('phase-cam-1', 'phase-cam-2', 'phase-cam-3');
+      collageSlideEl.classList.add('phase-pullback', 'phase-composed');
+      SFX.cinemaPulse(392.0);
+    }, 9800)
+  );
+
+  // 4. 13.5–19.5 сек: Плавный 3D-тур камеры и оживление всех 18 фото
+  collageTimers.push(
+    setTimeout(() => {
+      if (getCurrentSlideId() !== 'collage') return;
+      collageSlideEl.classList.add('phase-zoom', 'phase-alive');
+    }, 13500)
+  );
+
+  // 5. 19.5–21.5 сек: Плавная «вырезка светом» 1АС1 поверх живых переливающихся фото
+  collageTimers.push(
+    setTimeout(() => {
+      if (getCurrentSlideId() !== 'collage') return;
+      collageSlideEl.classList.add('phase-finale');
+      collageMaskOverlay?.classList.add('visible');
+      SFX.cinemaPulse(329.63);
+    }, 19500)
+  );
+
+  // 6. 21.5–25 сек: Зажигается чистый золотой контур 1АС1, пробегает луч света + «2026-2027» + салют!
+  collageTimers.push(
+    setTimeout(() => {
+      if (getCurrentSlideId() !== 'collage') return;
+      collageMaskOverlay?.classList.add('settled');
+      document.body.classList.add('collage-controls-ready');
+      SFX.cinemaPulse(440);
+      setTimeout(() => SFX.cinemaPulse(554.37), 90);
+      setTimeout(() => SFX.cinemaPulse(659.25), 180);
+      launchSingleFirework(window.innerWidth * 0.18, window.innerHeight * 0.22);
+      launchSingleFirework(window.innerWidth * 0.82, window.innerHeight * 0.22);
+    }, 21500)
+  );
+}
+
+initCollageCards();
+btnCollageReplay?.addEventListener('click', runCollageShow);
+
+// Инициализация настроек и слайдов (с поддержкой прямого перехода по QR ?slide=roulette)
 syncSettingsUI();
-refreshActiveSlides('hero');
-preloadAllMedia();
+if (INITIAL_SLIDE_ID) {
+  refreshActiveSlides(INITIAL_SLIDE_ID);
+  glideForestCameraTo(currentSlideIndex);
+  if (INITIAL_SLIDE_ID === 'collage') runCollageShow();
+  else if (INITIAL_SLIDE_ID === 'outro') runOutroCinema();
+} else {
+  refreshActiveSlides('hero');
+  preloadAllMedia();
+}

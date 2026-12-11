@@ -24,7 +24,6 @@
 
     { group: 'Заголовки слайдов', id: 'memes_title', label: 'Слайд «Мемы» — заголовок', sel: '[data-slide-id="memes2026"] .slide-title' },
     { group: 'Заголовки слайдов', id: 'memes_sub', label: 'Слайд «Мемы» — подзаголовок', sel: '[data-slide-id="memes2026"] .slide-sub' },
-    { group: 'Заголовки слайдов', id: 'media_title', label: 'Слайд «Фильмы/Игры» — заголовок', sel: '[data-slide-id="media2026"] .slide-title' },
     { group: 'Заголовки слайдов', id: 'sep1_title', label: 'Слайд «1 сентября» — заголовок', sel: '[data-slide-id="sep1"] .slide-title' },
     { group: 'Заголовки слайдов', id: 'sep1_sub', label: 'Слайд «1 сентября» — подзаголовок', sel: '[data-slide-id="sep1"] .slide-sub' },
     { group: 'Заголовки слайдов', id: 'together_title', label: 'Слайд «Все вместе» — заголовок', sel: '[data-slide-id="together"] .slide-title' },
@@ -48,8 +47,6 @@
     chorusTime: APP.getChorusTime(),
     finalePhoto: APP.getFinalePhoto(),
     memes: JSON.parse(JSON.stringify(APP.MEMES_2026)),
-    movies: JSON.parse(JSON.stringify(APP.MEDIA_2026.movies)),
-    games: JSON.parse(JSON.stringify(APP.MEDIA_2026.games)),
     sep1: JSON.parse(JSON.stringify(APP.SEP1_PHOTOS)),
     together: JSON.parse(JSON.stringify(APP.TOGETHER_PHOTOS)),
     quiz: JSON.parse(JSON.stringify(APP.QUIZ_DATA)),
@@ -195,8 +192,6 @@
       chorusTime: APP.getChorusTime(),
       finalePhoto: APP.getFinalePhoto(),
       memes: APP.MEMES_2026.map(({ _loaded, ...rest }) => rest),
-      movies: APP.MEDIA_2026.movies.map(({ _loaded, ...rest }) => rest),
-      games: APP.MEDIA_2026.games.map(({ _loaded, ...rest }) => rest),
       sep1: APP.SEP1_PHOTOS.map(({ _loaded, ...rest }) => rest),
       together: APP.TOGETHER_PHOTOS.map(({ _loaded, ...rest }) => rest),
       quiz: APP.QUIZ_DATA.map((q) => ({ ...q, options: [...q.options] })),
@@ -235,8 +230,6 @@
     if (state.texts) customTexts = { ...DEFAULTS.texts, ...state.texts };
     if (typeof state.chorusTime === 'number') APP.setChorusTime(state.chorusTime);
     if (state.memes) replaceArray(APP.MEMES_2026, state.memes);
-    if (state.movies) replaceArray(APP.MEDIA_2026.movies, state.movies);
-    if (state.games) replaceArray(APP.MEDIA_2026.games, state.games);
     if (state.sep1) replaceArray(APP.SEP1_PHOTOS, state.sep1);
     if (state.together) replaceArray(APP.TOGETHER_PHOTOS, state.together);
     if (state.quiz) replaceArray(APP.QUIZ_DATA, state.quiz);
@@ -505,8 +498,6 @@
     const sections = [
       { title: '📸 Фото группы (1 сентября, Все вместе, Финал)', special: true },
       { title: '😂 Топ-3 мема 2026', arr: APP.MEMES_2026, def: DEFAULTS.memes, prefix: 'Мем' },
-      { title: '🎬 Топ-3 фильма 2026', arr: APP.MEDIA_2026.movies, def: DEFAULTS.movies, prefix: 'Фильм', hasMetric: true },
-      { title: '🎮 Топ-3 игры 2026', arr: APP.MEDIA_2026.games, def: DEFAULTS.games, prefix: 'Игра', hasMetric: true },
     ];
 
     sections.forEach((sec) => {
